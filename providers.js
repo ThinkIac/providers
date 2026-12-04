@@ -2,6 +2,19 @@ export const PRESETS = {
   thinkiac: { label: 'ThinkIac', provider: 'thinkiac', base_url: 'https://thinkiac.cloud/thinkiac-provider/v1', model: 'orbit' },
   openrouter: { label: 'OpenRouter', provider: 'openrouter', base_url: 'https://openrouter.ai/api/v1', model: 'openrouter/auto' },
   openai: { label: 'OpenAI', provider: 'openai', base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  'antigravity-openai': { label: 'Antigravity (OpenAI API)', provider: 'openai', base_url: 'http://127.0.0.1:8082/v1', model: 'gemini-4-carbon-medium', models: [
+    { id: 'gemini-4-carbon-medium', name: 'Gemini 4 Carbon (Medium)', purpose: { name: 'general', description: 'Antigravity via API local OpenAI-compatible.' }, capabilities: { tools: { supported: true, parallel: true }, reasoning: { supported: true }, structuredOutput: true, streaming: true } },
+    { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon (High)', purpose: { name: 'reasoning', description: 'Raciocínio aprofundado via Antigravity.' }, capabilities: { tools: { supported: true, parallel: true }, reasoning: { supported: true }, structuredOutput: true, streaming: true } },
+    { id: 'gemini-3.8-flash-medium', name: 'Gemini 3.8 Flash (Medium)', purpose: { name: 'fast', description: 'Baixa latência via Antigravity.' }, capabilities: { tools: { supported: true, parallel: true }, reasoning: { supported: true }, structuredOutput: true, streaming: true } },
+  ] },
+  'gemini-web2api': { label: 'Gemini Web (anônimo)', provider: 'gemini-web2api', base_url: 'http://127.0.0.1:8081/v1', model: 'gemini-3.6-flash', models: [
+    { id: 'gemini-3.6-flash', name: 'Gemini 3.6 Flash', purpose: { name: 'general', description: 'Uso geral, sem conta.' } },
+    { id: 'gemini-3.5-flash', name: 'Gemini 3.5 Flash', purpose: { name: 'general', description: 'Alias compatível.' } },
+    { id: 'gemini-3.5-flash-thinking', name: 'Gemini 3.5 Flash Thinking', purpose: { name: 'reasoning', description: 'Raciocínio estendido.' } },
+    { id: 'gemini-3.5-flash-thinking-lite', name: 'Gemini 3.5 Flash Thinking Lite', purpose: { name: 'reasoning', description: 'Raciocínio adaptativo.' } },
+    { id: 'gemini-auto', name: 'Gemini Auto', purpose: { name: 'automatic', description: 'Seleção automática.' } },
+    { id: 'gemini-flash-lite', name: 'Gemini Flash Lite', purpose: { name: 'fast', description: 'Respostas rápidas.' } },
+  ] },
   compatible: { label: 'OpenAI-compatible API', provider: 'openai', base_url: '', model: '' },
 }
 

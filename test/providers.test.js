@@ -12,16 +12,11 @@ test('declares a native Providers surface exclusively as an installed System tab
   assert.equal(manifest.manifest.menu, undefined)
 })
 
-test('exposes the complete Providers action set through the System surface', async () => {
+test('uses the LogosType registry for the read-only Settings catalog', async () => {
   const source = await readFile(new URL('../index.js', import.meta.url), 'utf8')
-  for (const action of ['providers.create', 'providers.update', 'providers.import-key', 'providers.toggle', 'providers.reactivate-slot', 'providers.remove']) {
-    assert.match(source, new RegExp(action.replace('.', '\\.')))
-  }
   assert.match(source, /@register_router system\/view/)
-  assert.match(source, /@register_router system\/action/)
-  assert.match(source, /requirePermission\(req, 'providers\.catalog\.read'\)/)
-  assert.match(source, /requirePermission\(req, 'providers\.catalog\.write'\)/)
-  assert.match(source, /requirePermission\(req, 'providers\.catalog\.manage'\)/)
+  assert.match(source, /dispatchEvent\('models:catalog'/)
+  assert.doesNotMatch(source, /@register_router system\/action/)
 })
 
 test('loads a ThinkIac Orbit provider from only its key', () => {

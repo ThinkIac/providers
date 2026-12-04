@@ -27,63 +27,18 @@ function findPool(config, id) {
   return config.llm.pools.find(pool => pool.id === id || poolRef(pool) === id)
 }
 
-// A surface is data only.  The native System renderer owns the controls and
-// this package remains the sole authority for the provider configuration.
-const SYSTEM_SURFACE = Object.freeze({
-  version: 1,
-  kind: 'providers-catalog',
-  eyebrow: 'Agent runtime',
-  title: 'Providers',
-  description: 'Manage connections, credentials and model catalogs used by the Agent.',
-  forms: {
-    provider: { fields: [
-      { name: 'name', component: 'input' }, { name: 'provider', component: 'input' },
-      { name: 'base_url', component: 'input' }, { name: 'description', component: 'textarea' },
-      { name: 'api_key', component: 'input' }, { name: 'enabled', component: 'toggle' },
-      { name: 'weight', component: 'input' }, { name: 'maxConcurrency', component: 'input' },
-      { name: 'model', component: 'input' }, { name: 'retryJson', component: 'textarea' },
-      { name: 'slotsJson', component: 'textarea' }, { name: 'modelsJson', component: 'textarea' },
-    ] },
-  },
-  actions: {
-    'providers.create': { intent: 'write' }, 'providers.update': { intent: 'write' },
-    'providers.import-key': { intent: 'write' }, 'providers.toggle': { intent: 'write' },
-    'providers.reactivate-slot': { intent: 'write' }, 'providers.update-gateway': { intent: 'write' },
-    'providers.remove': { intent: 'destructive' },
-  },
-})
-
-function systemState(req) {
-  const result = listProviders(req)
-  if (result.status >= 400) throw new Error(result.data?.error || 'Could not load providers.')
-  return result.data
-}
-
-function actionResult(result, notice, req) {
-  if (result?.status >= 400) return { status: result.status, mensagem: result.data?.error || 'Provider action failed.' }
-  return { status: 200, state: systemState(req), notice }
-}
-
 export async function systemView(req) {
   /** @register_router system/view
    * @method GET */
   requirePermission(req, 'providers.catalog.read')
-  return { status: 200, surface: assertSurface(SYSTEM_SURFACE), state: systemState(req) }
-}
-
-export async function systemAction(req) {
-  /** @register_router system/action
-   * @method POST */
-  const action = String(req.body?.action || '')
-  const values = req.body?.values && typeof req.body.values === 'object' ? req.body.values : {}
-  if (action === 'providers.create') return actionResult(createProvider({ ...req, body: values }), 'Provider created.', req)
-  if (action === 'providers.import-key') return actionResult(importProviderKey({ ...req, body: { key: values.key } }), 'Provider key loaded.', req)
-  if (action === 'providers.update-gateway') return actionResult(updateOrbitGateway({ ...req, body: { providers: values.providers } }), 'Orbit gateway updated.', req)
-  if (action === 'providers.update') return actionResult(updateProvider({ ...req, params: { ...req.params, id: values.id }, body: values.provider }), 'Provider updated.', req)
-  if (action === 'providers.toggle') return actionResult(toggleProvider({ ...req, params: { ...req.params, id: values.id }, body: { enabled: values.enabled } }), 'Provider availability updated.', req)
-  if (action === 'providers.reactivate-slot') return actionResult(reactivateSlot({ ...req, params: { ...req.params, id: values.id }, body: { pool: values.pool } }), 'Credential slot reactivated.', req)
-  if (action === 'providers.remove') return actionResult(removeProvider({ ...req, params: { ...req.params, id: values.id } }), 'Provider removed.', req)
-  return { status: 404, mensagem: 'Ação de System não permitida.' }
+  const { dispatchEvent } = await import('logos')
+  const catalog = await dispatchEvent('models:catalog', {})
+  const models = Array.isArray(catalog) ? catalog : []
+  return {
+    status: 200,
+    surface: assertSurface({ version: 1, kind: 'declared-models', title: 'Providers', actions: {} }),
+    state: { models },
+  }
 }
 
 export function listProviders(req) {
